@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CareCircle Elder Care Visualization</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      margin: 0;
+      padding: 40px;
+      color: #1f2937;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      background: white;
+      padding: 36px;
+      border-radius: 24px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.12);
+    }
+
+    h1 {
+      color: #1d4ed8;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      line-height: 1.6;
+      color: #374151;
+      margin-bottom: 28px;
+    }
+
+    .insight {
+      background: #eff6ff;
+      border-left: 6px solid #2563eb;
+      padding: 18px;
+      border-radius: 12px;
+      margin-bottom: 28px;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .metric-card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .metric-card h2 {
+      color: #2563eb;
+      font-size: 30px;
+      margin: 0;
+    }
+
+    .metric-card p {
+      margin: 8px 0 0;
+      font-size: 14px;
+      color: #4b5563;
+      line-height: 1.4;
+    }
+
+    .chart-box {
+      height: 430px;
+      margin-top: 20px;
+    }
+
+    .takeaway {
+      margin-top: 28px;
+      padding: 18px;
+      background: #ecfdf5;
+      border-left: 6px solid #10b981;
+      border-radius: 12px;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+
+    .source {
+      margin-top: 24px;
+      font-size: 13px;
+      color: #6b7280;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 800px) {
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      body {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>CareCircle: Why Elder Care Needs Better Coordination</h1>
+
+    <p class="subtitle">
+      Research shows that elder care creates pressure on families, workers, and the healthcare system.
+      CareCircle focuses on helping families coordinate tasks, appointments, medications, and wellness check-ins.
+    </p>
+
+    <div class="insight">
+      <strong>Core insight:</strong> Elder care is not only a medical issue. It is a coordination problem.
+      Family caregivers are balancing work, older adults face safety risks, and care responsibilities are often scattered across multiple people.
+    </div>
+
+    <div class="cards">
+      <div class="metric-card">
+        <h2>53M</h2>
+        <p>Americans provide unpaid care</p>
+      </div>
+
+      <div class="metric-card">
+        <h2>61%</h2>
+        <p>Of caregivers work while caregiving</p>
+      </div>
+
+      <div class="metric-card">
+        <h2>1 in 4</h2>
+        <p>Older adults fall each year</p>
+      </div>
+
+      <div class="metric-card">
+        <h2>3M</h2>
+        <p>Emergency visits caused by older adult falls</p>
+      </div>
+    </div>
+
+    <div class="chart-box">
+      <canvas id="careChart"></canvas>
+    </div>
+
+    <div class="takeaway">
+      <strong>Why this matters:</strong> These findings support the need for CareCircle.
+      If caregivers are working, older adults are at risk of falls, and care tasks are spread across family members,
+      then families need a simple shared system to coordinate care before small issues become emergencies.
+    </div>
+
+    <p class="source">
+      Sources: AARP and National Alliance for Caregiving, <em>Caregiving in the United States 2020</em>;
+      CDC, <em>Facts About Falls</em>; CDC Foundation, <em>Preventing Older Adult Falls and Fall Injuries</em>.
+      Note: The chart uses selected metrics from multiple elder care sources to visualize the pressure points behind the CareCircle app idea.
+    </p>
+  </div>
+
+  <script>
+    const ctx = document.getElementById('careChart');
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: [
+          'Caregivers who work',
+          'Working caregivers with work impact',
+          'Working caregivers taking time off',
+          'Older adults who fall yearly'
+        ],
+        datasets: [{
+          label: 'Percentage',
+          data: [61, 61, 53, 25],
+          backgroundColor: [
+            '#2563eb',
+            '#3b82f6',
+            '#60a5fa',
+            '#93c5fd'
+          ],
+          borderRadius: 12
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          title: {
+            display: true,
+            text: 'Elder Care Pressure Points: Work, Caregiving, and Safety',
+            font: {
+              size: 20
+            }
+          },
+          subtitle: {
+            display: true,
+            text: 'Selected metrics show why family care coordination is a real problem.',
+            font: {
+              size: 14
+            },
+            padding: {
+              bottom: 18
+            }
+          },
+          legend: {
+            display: false
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return context.raw + '%';
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 70,
+            title: {
+              display: true,
+              text: 'Percentage'
+            },
+            ticks: {
+              callback: function(value) {
+                return value + '%';
+              }
+            }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
