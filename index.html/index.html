@@ -1,237 +1,852 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>CareCircle Elder Care Visualization</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareCircle Elder Care Analytics Dashboard</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
   <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-deep:   #1d4ed8;
+      --blue-mid:    #3b82f6;
+      --blue-light:  #60a5fa;
+      --blue-pale:   #93c5fd;
+      --blue-tint:   #e6f1fb;
+      --green:       #639922;
+      --green-bg:    #eaf3de;
+      --green-text:  #3b6d11;
+      --teal:        #0f6e56;
+      --coral:       #d85a30;
+      --amber:       #ba7517;
+      --bg-page:     #f3f4f6;
+      --bg-card:     #ffffff;
+      --bg-surface:  #f9fafb;
+      --text-main:   #111827;
+      --text-muted:  #6b7280;
+      --border:      rgba(0,0,0,0.08);
+    }
+
     body {
-      font-family: Arial, sans-serif;
-      background: #f4f7fb;
-      margin: 0;
-      padding: 40px;
-      color: #1f2937;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
     }
 
-    .container {
-      max-width: 1100px;
-      margin: auto;
-      background: white;
-      padding: 36px;
-      border-radius: 24px;
-      box-shadow: 0 12px 35px rgba(0,0,0,0.12);
-    }
+    .sr-only { position: absolute; left: -9999px; }
+    .container { max-width: 1100px; margin: auto; padding: 28px 20px; }
 
-    h1 {
-      color: #1d4ed8;
-      margin-bottom: 8px;
+    /* Hero */
+    .hero {
+      background: var(--blue-deep);
+      color: #fff;
+      padding: 32px 36px;
+      border-radius: 20px;
+      margin-bottom: 20px;
     }
+    .hero h1 { font-size: 26px; font-weight: 600; margin-bottom: 10px; }
+    .hero p { font-size: 15px; line-height: 1.65; color: rgba(255,255,255,.85); max-width: 720px; }
 
-    .subtitle {
-      font-size: 18px;
-      line-height: 1.6;
-      color: #374151;
-      margin-bottom: 28px;
+    /* Key Findings */
+    .key-findings {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
     }
-
-    .insight {
-      background: #eff6ff;
-      border-left: 6px solid #2563eb;
-      padding: 18px;
-      border-radius: 12px;
-      margin-bottom: 28px;
-      font-size: 17px;
-      line-height: 1.5;
+    .key-findings h2 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--blue-deep);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 12px;
     }
+    .key-findings ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 28px;
+      margin-bottom: 14px;
+    }
+    .key-findings ul li {
+      font-size: 13px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .key-findings ul li::before {
+      content: '';
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--blue-deep);
+      flex-shrink: 0;
+    }
+    .key-findings .cta {
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .key-findings .cta strong { color: var(--blue-deep); }
 
-    .cards {
+    /* Filter panel */
+    .filter-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .filter-bar label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .filter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .15s, color .15s, border-color .15s;
+      font-family: inherit;
+    }
+    .filter-btn:hover { background: var(--blue-tint); color: var(--blue-deep); border-color: var(--blue-pale); }
+    .filter-btn.active { background: var(--blue-deep); color: #fff; border-color: var(--blue-deep); }
+    .filter-btn:focus-visible { outline: 3px solid var(--blue-mid); outline-offset: 2px; }
+
+    /* Metric cards */
+    .metrics {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-bottom: 32px;
+      gap: 12px;
+      margin-bottom: 20px;
     }
+    .metric {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      cursor: pointer;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+      position: relative;
+      text-align: left;
+      font-family: inherit;
+      width: 100%;
+    }
+    .metric:focus-visible {
+      outline: 3px solid var(--blue-mid);
+      outline-offset: 2px;
+    }
+    .metric:hover {
+      border-color: var(--blue-mid);
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.15), 0 10px 28px rgba(37,99,235,.12);
+    }
+    .metric.active { border: 2px solid var(--blue-deep); background: var(--blue-tint); }
+    .metric .num { font-size: 28px; font-weight: 600; color: var(--blue-deep); }
+    .metric .lbl { font-size: 13px; color: var(--text-muted); margin-top: 6px; line-height: 1.4; }
+    .metric .info-hint {
+      position: absolute;
+      top: 10px; right: 10px;
+      font-size: 15px;
+      color: var(--blue-light);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px;
+      line-height: 1;
+      transition: color .15s;
+    }
+    .metric .info-hint:hover { color: var(--blue-deep); }
 
-    .metric-card {
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
+    /* Metric popup */
+    .metric-popup {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.45);
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 20px;
+    }
+    .metric-popup.open { display: flex; }
+    .metric-popup-inner {
+      background: var(--bg-card);
       border-radius: 18px;
-      padding: 18px;
-      text-align: center;
+      padding: 28px;
+      max-width: 480px;
+      width: 100%;
+      border: 1px solid var(--border);
     }
+    .metric-popup-inner h3 { font-size: 18px; font-weight: 600; margin-bottom: 6px; color: var(--blue-deep); }
+    .metric-popup-inner .stat { font-size: 32px; font-weight: 700; color: var(--blue-deep); margin-bottom: 14px; }
+    .popup-row { margin-bottom: 12px; }
+    .popup-row label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); display: block; margin-bottom: 4px; }
+    .popup-row p { font-size: 13px; color: var(--text-main); line-height: 1.6; }
+    .popup-close { float: right; background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-muted); line-height: 1; }
 
-    .metric-card h2 {
-      color: #2563eb;
-      font-size: 30px;
-      margin: 0;
+    /* Layout */
+    .layout { display: grid; grid-template-columns: 210px 1fr; gap: 16px; }
+
+    /* Sidebar */
+    .sidebar { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 8px;
+      width: 100%; margin-bottom: 6px; padding: 11px 12px;
+      border: none; border-radius: 10px; background: transparent;
+      color: var(--text-muted); font-size: 13px; font-weight: 500;
+      text-align: left; cursor: pointer; transition: background .15s, color .15s;
     }
+    .nav-btn i { font-size: 16px; }
+    .nav-btn:hover { background: var(--bg-surface); color: var(--text-main); }
+    .nav-btn.active { background: var(--blue-tint); color: var(--blue-deep); }
 
-    .metric-card p {
-      margin: 8px 0 0;
-      font-size: 14px;
-      color: #4b5563;
-      line-height: 1.4;
-    }
-
-    .chart-box {
-      height: 430px;
-      margin-top: 20px;
-    }
-
-    .takeaway {
-      margin-top: 28px;
-      padding: 18px;
-      background: #ecfdf5;
-      border-left: 6px solid #10b981;
-      border-radius: 12px;
-      font-size: 17px;
-      line-height: 1.5;
-    }
-
-    .source {
-      margin-top: 24px;
+    /* Content */
+    .content { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+    .section-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 4px; }
+    .section-title { font-size: 18px; font-weight: 600; color: var(--text-main); }
+    .badge { font-size: 11px; padding: 4px 10px; border-radius: 999px; background: var(--blue-tint); color: var(--blue-deep); font-weight: 600; }
+    .section-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 18px; line-height: 1.55; }
+    .chart-wrap { position: relative; width: 100%; height: 280px; }
+    .insight {
+      background: var(--green-bg);
+      border-left: 3px solid var(--green);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin-top: 16px;
       font-size: 13px;
-      color: #6b7280;
+      color: var(--green-text);
       line-height: 1.6;
     }
 
-    @media (max-width: 800px) {
-      .cards {
-        grid-template-columns: 1fr;
-      }
+    /* Solution grid */
+    .solution-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+    .sol-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .sol-card h3 { font-size: 13px; font-weight: 600; color: var(--blue-deep); margin-bottom: 6px; }
+    .sol-card p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
 
-      body {
-        padding: 20px;
-      }
+    /* Source button */
+    .src-btn {
+      margin-top: 16px; border: 1px solid var(--border); background: transparent;
+      color: var(--text-muted); padding: 8px 14px; border-radius: 999px;
+      cursor: pointer; font-size: 12px; display: inline-flex; align-items: center; gap: 6px;
+      transition: background .15s, color .15s;
+    }
+    .src-btn:hover { background: var(--bg-surface); color: var(--text-main); }
+
+    /* Why CareCircle table section */
+    .why-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 20px;
+    }
+    .why-section h2 { font-size: 16px; font-weight: 600; color: var(--blue-deep); margin-bottom: 6px; }
+    .why-section .sub { font-size: 13px; color: var(--text-muted); margin-bottom: 18px; line-height: 1.5; }
+    .flow-steps {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .flow-step {
+      background: var(--blue-tint);
+      color: var(--blue-deep);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 999px;
+    }
+    .flow-arrow { font-size: 16px; color: var(--text-muted); padding: 0 6px; }
+    .why-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .why-table thead tr { border-bottom: 1.5px solid var(--border); }
+    .why-table thead th { text-align: left; padding: 8px 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+    .why-table tbody tr { border-bottom: 1px solid var(--border); transition: background .15s; }
+    .why-table tbody tr:last-child { border-bottom: none; }
+    .why-table tbody tr:hover { background: var(--bg-surface); }
+    .why-table tbody td { padding: 11px 12px; color: var(--text-main); line-height: 1.5; }
+    .why-table tbody td:first-child { color: var(--text-muted); }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .tag-blue { background: var(--blue-tint); color: var(--blue-deep); }
+    .tag-green { background: var(--green-bg); color: var(--green-text); }
+
+    /* Solution view tint */
+    .content.is-solution { background: #f8f9ff; border-color: #c7d7f9; }
+    .product-badge {
+      display: none;
+      font-size: 11px; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px;
+      background: #ede9fe; color: #5b21b6;
+      margin-left: 8px; vertical-align: middle;
+    }
+    .product-badge.visible { display: inline; }
+
+    /* Legend */
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 14px;
+      margin-top: 16px; padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .modal-bg {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.45); align-items: center;
+      justify-content: center; z-index: 100; padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--bg-card); border-radius: 16px; padding: 28px; max-width: 580px; width: 100%; border: 1px solid var(--border); }
+    .modal h2 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+    .modal p { font-size: 13px; color: var(--text-muted); line-height: 1.65; margin-bottom: 12px; }
+    .modal a { color: var(--blue-deep); text-decoration: none; }
+    .modal a:hover { text-decoration: underline; }
+    .modal .close-btn { float: right; background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-muted); line-height: 1; }
+
+    /* Footer */
+    .footer {
+      margin-top: 28px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .footer-col h3 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin-bottom: 8px; }
+    .footer-col p, .footer-col a { font-size: 13px; color: var(--text-main); line-height: 1.7; text-decoration: none; display: block; }
+    .footer-col a:hover { color: var(--blue-deep); }
+    .footer-note { font-size: 11px; color: var(--text-muted); margin-top: 16px; border-top: 1px solid var(--border); padding-top: 14px; width: 100%; }
+
+    @media (max-width: 760px) {
+      .metrics, .layout, .solution-grid, .flow-steps { grid-template-columns: 1fr; flex-direction: column; align-items: flex-start; }
     }
   </style>
 </head>
 
 <body>
+  <h1 class="sr-only">CareCircle Elder Care Analytics Dashboard</h1>
+
   <div class="container">
-    <h1>CareCircle: Why Elder Care Needs Better Coordination</h1>
 
-    <p class="subtitle">
-      Research shows that elder care creates pressure on families, workers, and the healthcare system.
-      CareCircle focuses on helping families coordinate tasks, appointments, medications, and wellness check-ins.
-    </p>
-
-    <div class="insight">
-      <strong>Core insight:</strong> Elder care is not only a medical issue. It is a coordination problem.
-      Family caregivers are balancing work, older adults face safety risks, and care responsibilities are often scattered across multiple people.
+    <!-- Hero -->
+    <div class="hero">
+      <h1>CareCircle elder care analytics</h1>
+      <p>Elder care is not only a healthcare issue — it is a family coordination problem. Explore the data behind why CareCircle exists.</p>
     </div>
 
-    <div class="cards">
-      <div class="metric-card">
-        <h2>53M</h2>
-        <p>Americans provide unpaid care</p>
-      </div>
-
-      <div class="metric-card">
-        <h2>61%</h2>
-        <p>Of caregivers work while caregiving</p>
-      </div>
-
-      <div class="metric-card">
-        <h2>1 in 4</h2>
-        <p>Older adults fall each year</p>
-      </div>
-
-      <div class="metric-card">
-        <h2>3M</h2>
-        <p>Emergency visits caused by older adult falls</p>
+    <!-- Key Findings -->
+    <div class="key-findings">
+      <h2>Key findings</h2>
+      <ul>
+        <li>53 million Americans provide unpaid care</li>
+        <li>61% of caregivers work while caregiving</li>
+        <li>1 in 4 older adults fall each year</li>
+        <li>Falls cause 3M emergency visits and 32K deaths annually</li>
+      </ul>
+      <div class="cta">
+        <i class="ti ti-arrow-down" aria-hidden="true"></i>
+        <span><strong>CareCircle</strong> helps families coordinate care before problems become emergencies.</span>
       </div>
     </div>
 
-    <div class="chart-box">
-      <canvas id="careChart"></canvas>
+    <!-- Filter bar -->
+    <div class="filter-bar" role="group" aria-label="Filter dashboard by category">
+      <label><i class="ti ti-filter" aria-hidden="true"></i> Filter by</label>
+      <button class="filter-btn active" onclick="applyFilter('all')" id="f-all">All</button>
+      <button class="filter-btn" onclick="applyFilter('caregiver')" id="f-caregiver"><i class="ti ti-users" aria-hidden="true"></i> Caregivers</button>
+      <button class="filter-btn" onclick="applyFilter('falls')" id="f-falls"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Falls</button>
+      <button class="filter-btn" onclick="applyFilter('work')" id="f-work"><i class="ti ti-briefcase" aria-hidden="true"></i> Work impact</button>
+      <button class="filter-btn" onclick="applyFilter('system')" id="f-system"><i class="ti ti-building-hospital" aria-hidden="true"></i> Healthcare</button>
+      <button class="filter-btn" onclick="applyFilter('solution')" id="f-solution"><i class="ti ti-heart" aria-hidden="true"></i> CareCircle</button>
     </div>
 
-    <div class="takeaway">
-      <strong>Why this matters:</strong> These findings support the need for CareCircle.
-      If caregivers are working, older adults are at risk of falls, and care tasks are spread across family members,
-      then families need a simple shared system to coordinate care before small issues become emergencies.
+    <!-- Metric Cards -->
+    <div class="metrics">
+      <button class="metric active" id="m-caregiver" onclick="changeView('caregiver')" aria-label="Show caregiver burden chart">
+        <button class="info-hint" onclick="event.stopPropagation();openPopup('caregiver')" aria-label="More info: unpaid caregivers"><i class="ti ti-info-circle" aria-hidden="true"></i></button>
+        <div class="num" id="cnt-53">0M</div>
+        <div class="lbl">Americans provide unpaid care</div>
+      </button>
+      <button class="metric" id="m-work" onclick="changeView('work')" aria-label="Show work impact chart">
+        <button class="info-hint" onclick="event.stopPropagation();openPopup('work')" aria-label="More info: work impact"><i class="ti ti-info-circle" aria-hidden="true"></i></button>
+        <div class="num" id="cnt-61">0%</div>
+        <div class="lbl">Caregivers work while caregiving</div>
+      </button>
+      <button class="metric" id="m-falls" onclick="changeView('falls')" aria-label="Show fall risk chart">
+        <button class="info-hint" onclick="event.stopPropagation();openPopup('falls')" aria-label="More info: fall risk"><i class="ti ti-info-circle" aria-hidden="true"></i></button>
+        <div class="num">1 in 4</div>
+        <div class="lbl">Older adults fall each year</div>
+      </button>
+      <button class="metric" id="m-solution" onclick="changeView('solution')" aria-label="Show CareCircle solution chart">
+        <button class="info-hint" onclick="event.stopPropagation();openPopup('solution')" aria-label="More info: CareCircle solution"><i class="ti ti-info-circle" aria-hidden="true"></i></button>
+        <div class="num" style="font-size:18px">CareCircle</div>
+        <div class="lbl">One place for family care coordination</div>
+      </button>
     </div>
 
-    <p class="source">
-      Sources: AARP and National Alliance for Caregiving, <em>Caregiving in the United States 2020</em>;
-      CDC, <em>Facts About Falls</em>; CDC Foundation, <em>Preventing Older Adult Falls and Fall Injuries</em>.
-      Note: The chart uses selected metrics from multiple elder care sources to visualize the pressure points behind the CareCircle app idea.
-    </p>
+    <!-- Main layout -->
+    <div class="layout">
+      <aside class="sidebar">
+        <button class="nav-btn active" id="nav-caregiver" onclick="changeView('caregiver')">
+          <i class="ti ti-users" aria-hidden="true"></i>Caregiver burden
+        </button>
+        <button class="nav-btn" id="nav-work" onclick="changeView('work')">
+          <i class="ti ti-briefcase" aria-hidden="true"></i>Work impact
+        </button>
+        <button class="nav-btn" id="nav-falls" onclick="changeView('falls')">
+          <i class="ti ti-alert-triangle" aria-hidden="true"></i>Fall risk
+        </button>
+        <button class="nav-btn" id="nav-system" onclick="changeView('system')">
+          <i class="ti ti-building-hospital" aria-hidden="true"></i>System impact
+        </button>
+        <button class="nav-btn" id="nav-solution" onclick="changeView('solution')">
+          <i class="ti ti-heart" aria-hidden="true"></i>CareCircle solution
+        </button>
+      </aside>
+
+      <main class="content">
+        <div class="section-header">
+          <span>
+            <span class="section-title" id="sectionTitle">Caregiver burden</span>
+            <span class="product-badge" id="productBadge">Product concept</span>
+          </span>
+          <span class="badge" id="sectionBadge">Scale</span>
+        </div>
+        <p class="section-desc" id="sectionDesc">
+          Family caregiving affects millions of Americans and creates major coordination challenges.
+        </p>
+
+        <div class="chart-wrap">
+          <canvas id="mainChart" role="img" aria-label="Bar chart showing 53 million unpaid caregivers in the United States">
+            53 million Americans provide unpaid care.
+          </canvas>
+        </div>
+
+        <div class="solution-grid" id="solutionMap" style="display:none">
+          <div class="sol-card">
+            <h3>Problem</h3>
+            <p>Care tasks are scattered across texts, calls, notes, and different family members.</p>
+          </div>
+          <div class="sol-card">
+            <h3>Feature</h3>
+            <p>Shared task board, medication tracker, appointment calendar, and family updates.</p>
+          </div>
+          <div class="sol-card">
+            <h3>Value</h3>
+            <p>Families coordinate faster, reduce missed care activities, and lower caregiver stress.</p>
+          </div>
+        </div>
+
+        <div class="insight" id="insightText">
+          53 million Americans provide unpaid care — this shows that caregiving is a large national issue, not a small niche problem.
+        </div>
+
+        <button class="src-btn" onclick="document.getElementById('srcModal').classList.add('open')">
+          <i class="ti ti-book" aria-hidden="true"></i>View research sources
+        </button>
+      </main>
+    </div>
+
+    <!-- Why CareCircle -->
+    <div class="why-section">
+      <h2>Why CareCircle?</h2>
+      <p class="sub">A direct line from research findings to product features to expected outcomes.</p>
+      <div class="flow-steps">
+        <span class="flow-step">Research</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Problem</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Solution</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Expected impact</span>
+      </div>
+      <table class="why-table">
+        <thead>
+          <tr>
+            <th>Research finding</th>
+            <th>CareCircle feature</th>
+            <th>Expected benefit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>61% work while caregiving</td>
+            <td><span class="tag tag-blue">Shared task board</span></td>
+            <td>Better coordination across family members</td>
+          </tr>
+          <tr>
+            <td>1 in 4 older adults fall each year</td>
+            <td><span class="tag tag-blue">Wellness check-ins</span></td>
+            <td>Earlier intervention before emergencies</td>
+          </tr>
+          <tr>
+            <td>Medication non-adherence is a top risk</td>
+            <td><span class="tag tag-blue">Medication reminders</span></td>
+            <td>Fewer missed doses, reduced hospital visits</td>
+          </tr>
+          <tr>
+            <td>Care tasks scattered across calls and texts</td>
+            <td><span class="tag tag-blue">Appointment calendar</span></td>
+            <td>One place for the whole care team</td>
+          </tr>
+          <tr>
+            <td>Caregiver burnout from lack of support</td>
+            <td><span class="tag tag-blue">Family updates feed</span></td>
+            <td><span class="tag tag-green">Reduced caregiver stress</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#1d4ed8"></div>Research metric</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div>Product feature</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#639922"></div>Expected outcome</div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <div class="footer-col">
+        <h3>Created by</h3>
+        <p>Christian Douka</p>
+      </div>
+      <div class="footer-col">
+        <h3>Data sources</h3>
+        <a href="https://www.aarp.org/ppi/info-2020/caregiving-in-the-united-states.html" target="_blank" rel="noopener">
+          <i class="ti ti-external-link" style="font-size:12px;vertical-align:-1px;margin-right:4px" aria-hidden="true"></i>AARP — Caregiving in the US 2020
+        </a>
+        <a href="https://www.cdc.gov/falls/data/index.html" target="_blank" rel="noopener">
+          <i class="ti ti-external-link" style="font-size:12px;vertical-align:-1px;margin-right:4px" aria-hidden="true"></i>CDC — Facts About Falls
+        </a>
+        <a href="https://www.cdcfoundation.org" target="_blank" rel="noopener">
+          <i class="ti ti-external-link" style="font-size:12px;vertical-align:-1px;margin-right:4px" aria-hidden="true"></i>CDC Foundation
+        </a>
+        <a href="https://www.caregiving.org" target="_blank" rel="noopener">
+          <i class="ti ti-external-link" style="font-size:12px;vertical-align:-1px;margin-right:4px" aria-hidden="true"></i>National Alliance for Caregiving
+        </a>
+      </div>
+      <div class="footer-col">
+        <h3>Project</h3>
+        <p>CareCircle — Elder Care Coordination App</p>
+      </div>
+      <div class="footer-col">
+        <h3>Last updated</h3>
+        <p style="color:var(--text-muted);font-size:12px;line-height:1.8">
+          AARP data: 2020<br>
+          CDC data: 2024<br>
+          Dashboard: July 2026
+        </p>
+      </div>
+      <div class="footer-col">
+        <h3>GitHub</h3>
+        <a href="https://github.com/christiandouka/carecircle-dashboard" target="_blank" rel="noopener">
+          <i class="ti ti-brand-github" style="font-size:12px;vertical-align:-1px;margin-right:4px" aria-hidden="true"></i>View source code
+        </a>
+      </div>
+      <p class="footer-note">All statistics sourced from peer-reviewed research and government health agencies. This dashboard was built to support the CareCircle product design proposal.</p>
+    </div>
+
+  </div>
+
+  <!-- Metric popup -->
+  <div class="metric-popup" id="metricPopup" onclick="if(event.target===this)closePopup()">
+    <div class="metric-popup-inner">
+      <button class="popup-close" onclick="closePopup()" aria-label="Close">&times;</button>
+      <h3 id="popupTitle"></h3>
+      <div class="stat" id="popupStat"></div>
+      <div class="popup-row">
+        <label>Why it matters</label>
+        <p id="popupWhy"></p>
+      </div>
+      <div class="popup-row">
+        <label>Research source</label>
+        <p id="popupSource"></p>
+      </div>
+      <div class="popup-row">
+        <label>How CareCircle helps</label>
+        <p id="popupHow"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Source modal -->
+  <div class="modal-bg" id="srcModal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="close-btn" onclick="document.getElementById('srcModal').classList.remove('open')" aria-label="Close">&times;</button>
+      <h2 id="modalTitle">Research sources</h2>
+      <p>
+        <strong>AARP and National Alliance for Caregiving</strong> —
+        <em>Caregiving in the United States 2020.</em>
+        Used for caregiver population, working caregiver, and work-impact metrics.
+        <a href="https://www.aarp.org/ppi/info-2020/caregiving-in-the-united-states.html" target="_blank" rel="noopener">View report →</a>
+      </p>
+      <p>
+        <strong>CDC Facts About Falls</strong> —
+        Used for older adult fall risk data, including the finding that more than 1 in 4 older adults fall each year.
+        <a href="https://www.cdc.gov/falls/data/index.html" target="_blank" rel="noopener">View data →</a>
+      </p>
+      <p>
+        <strong>CDC Foundation</strong> —
+        Used for emergency visit, hospitalization, and death statistics related to older adult falls.
+        <a href="https://www.cdcfoundation.org" target="_blank" rel="noopener">Visit site →</a>
+      </p>
+      <p>
+        <strong>Project connection</strong> —
+        These sources support CareCircle's focus on family coordination, task sharing, medication reminders, appointment tracking, and wellness check-ins.
+      </p>
+    </div>
   </div>
 
   <script>
-    const ctx = document.getElementById('careChart');
+    const BLUE_DEEP  = '#1d4ed8';
+    const BLUE_MID   = '#3b82f6';
+    const BLUE_LIGHT = '#60a5fa';
+    const BLUE_PALE  = '#93c5fd';
+    const GREEN      = '#639922';
+    const TEAL       = '#0f6e56';
+    const CORAL      = '#d85a30';
+    const AMBER      = '#ba7517';
 
-    new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: [
-          'Caregivers who work',
-          'Working caregivers with work impact',
-          'Working caregivers taking time off',
-          'Older adults who fall yearly'
-        ],
-        datasets: [{
-          label: 'Percentage',
-          data: [61, 61, 53, 25],
-          backgroundColor: [
-            '#2563eb',
-            '#3b82f6',
-            '#60a5fa',
-            '#93c5fd'
-          ],
-          borderRadius: 12
-        }]
+    const popupData = {
+      caregiver: {
+        title: 'Unpaid caregivers in the US',
+        stat: '53 million',
+        why: 'Caregiving is one of the largest unpaid labor forces in the country. Most of these caregivers receive little to no coordination support, leading to burnout and missed care.',
+        source: 'AARP and National Alliance for Caregiving — Caregiving in the United States 2020.',
+        how: 'CareCircle gives the entire care network — family, friends, and neighbors — one shared place to divide tasks, track medications, and stay informed.'
       },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          title: {
-            display: true,
-            text: 'Elder Care Pressure Points: Work, Caregiving, and Safety',
-            font: {
-              size: 20
-            }
-          },
-          subtitle: {
-            display: true,
-            text: 'Selected metrics show why family care coordination is a real problem.',
-            font: {
-              size: 14
-            },
-            padding: {
-              bottom: 18
-            }
-          },
-          legend: {
-            display: false
-          },
-          tooltip: {
-            callbacks: {
-              label: function(context) {
-                return context.raw + '%';
-              }
-            }
-          }
+      work: {
+        title: 'Caregivers who are also employed',
+        stat: '61%',
+        why: 'Most caregivers are juggling full-time jobs alongside care responsibilities. Without coordination tools, they lose work time, face stress, and risk dropping critical care tasks.',
+        source: 'AARP and National Alliance for Caregiving — Caregiving in the United States 2020.',
+        how: 'CareCircle\'s shared task board and appointment calendar let working caregivers delegate and stay updated without having to be physically present.'
+      },
+      falls: {
+        title: 'Older adults who fall each year',
+        stat: '1 in 4',
+        why: 'Falls are the leading cause of injury among older adults. Many go unreported until they become serious. Early awareness is key to prevention.',
+        source: 'CDC Facts About Falls.',
+        how: 'CareCircle\'s wellness check-in feature creates a simple daily or weekly touchpoint so families can spot patterns and act before a fall becomes a hospitalization.'
+      },
+      solution: {
+        title: 'CareCircle — the solution',
+        stat: '4 features',
+        why: 'Each feature in CareCircle maps directly to a real research finding about the challenges families face in elder care coordination.',
+        source: 'Synthesized from AARP, CDC, and CDC Foundation research.',
+        how: 'Task coordination, medication tracking, appointment support, and wellness check-ins together form a complete care coordination layer for any family.'
+      }
+    };
+
+    const views = {
+      caregiver: {
+        title: 'Caregiver burden', badge: 'Scale',
+        desc: 'Family caregiving affects millions of Americans and creates major coordination challenges.',
+        type: 'bar', labels: ['Unpaid caregivers (millions)'], data: [53], colors: [BLUE_DEEP],
+        yTitle: 'Millions',
+        insight: '53 million Americans provide unpaid care — this shows that caregiving is a large national issue, not a small niche problem.'
+      },
+      work: {
+        title: 'Work impact on caregivers', badge: 'Employment',
+        desc: 'This view shows how caregiving affects people who are also employed.',
+        type: 'bar',
+        labels: ['Work while caregiving', 'Experienced work impact', 'Took leave or left early', 'Gave up work entirely'],
+        data: [61, 61, 53, 10], colors: [BLUE_DEEP, BLUE_MID, BLUE_LIGHT, BLUE_PALE],
+        yTitle: '% of caregivers',
+        insight: 'The strongest finding: caregiving creates real work-life disruption. Most caregivers are employed while managing elder care responsibilities.'
+      },
+      falls: {
+        title: 'Fall risk among older adults', badge: 'Safety',
+        desc: 'This view shows how common falls are among adults age 65 and older.',
+        type: 'doughnut', labels: ['Fall each year', 'No reported fall'], data: [25, 75],
+        colors: [CORAL, '#e5e7eb'], yTitle: '%',
+        insight: 'More than 1 in 4 older adults fall each year — making wellness check-ins and fast family communication essential.'
+      },
+      system: {
+        title: 'System impact of falls', badge: 'Healthcare',
+        desc: 'This view shows how falls create major healthcare system consequences.',
+        type: 'bar', labels: ['Emergency visits (M)', 'Hospitalizations (M)', 'Deaths (K)'],
+        data: [3, 1, 32], colors: [CORAL, AMBER, BLUE_MID],
+        yTitle: 'Annual impact',
+        tooltipLabels: ['3 million', '1 million', '32K'],
+        insight: 'Falls lead to 3 million emergency visits, 1 million hospitalizations, and 32,000 deaths each year. Better care coordination can help families respond earlier.'
+      },
+      solution: {
+        title: 'How CareCircle responds', badge: 'Solution',
+        desc: 'This view is a solution mapping — not a dataset — showing which CareCircle features address each research finding.',
+        type: 'bar',
+        labels: ['Task coordination', 'Medication tracking', 'Appointment support', 'Wellness check-ins'],
+        data: [100, 100, 100, 100], colors: [BLUE_DEEP, TEAL, GREEN, AMBER],
+        yTitle: 'Solution mapping',
+        insight: 'This is a solution mapping, not research data. Each bar represents a CareCircle feature that directly addresses a finding from the research — giving families one shared place to coordinate elder care.'
+      }
+    };
+
+    const ctx = document.getElementById('mainChart');
+    let chart = null;
+
+    function buildChart(view) {
+      if (chart) { chart.destroy(); chart = null; }
+      const isDoughnut = view.type === 'doughnut';
+      chart = new Chart(ctx, {
+        type: view.type,
+        data: {
+          labels: view.labels,
+          datasets: [{
+            label: view.labels[0] || '',
+            data: view.data,
+            backgroundColor: view.colors,
+            borderRadius: isDoughnut ? 0 : 10,
+            borderWidth: isDoughnut ? 2 : 0,
+            borderColor: '#fff',
+            hoverOffset: isDoughnut ? 10 : 0
+          }]
         },
-        scales: {
-          y: {
-            beginAtZero: true,
-            max: 70,
-            title: {
-              display: true,
-              text: 'Percentage'
-            },
-            ticks: {
-              callback: function(value) {
-                return value + '%';
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          animation: { duration: 700, easing: 'easeOutQuart' },
+          plugins: {
+            legend: { display: isDoughnut, position: 'right', labels: { boxWidth: 12, padding: 14, font: { size: 13 } } },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  if (view.tooltipLabels) return view.tooltipLabels[context.dataIndex] || context.raw;
+                  const v = context.raw;
+                  if (view.yTitle.includes('%')) return v + '%';
+                  return v;
+                }
               }
             }
+          },
+          scales: isDoughnut ? {} : {
+            y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.05)' }, ticks: { font: { size: 12 } }, title: { display: true, text: view.yTitle, font: { size: 12 } } },
+            x: { grid: { display: false }, ticks: { font: { size: 12 } } }
           }
         }
+      });
+    }
+
+    function changeView(type) {
+      const view = views[type];
+      document.getElementById('sectionTitle').textContent = view.title;
+      document.getElementById('sectionBadge').textContent = view.badge;
+      document.getElementById('sectionDesc').textContent = view.desc;
+      document.getElementById('insightText').textContent = view.insight;
+      document.getElementById('solutionMap').style.display = type === 'solution' ? 'grid' : 'none';
+      ctx.setAttribute('aria-label', view.desc);
+      document.querySelectorAll('.metric').forEach(m => m.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const mEl = document.getElementById('m-' + type);
+      const nEl = document.getElementById('nav-' + type);
+      if (mEl) mEl.classList.add('active');
+      if (nEl) nEl.classList.add('active');
+
+      const contentEl = document.querySelector('.content');
+      const badgeEl = document.getElementById('productBadge');
+      if (type === 'solution') {
+        contentEl.classList.add('is-solution');
+        badgeEl.classList.add('visible');
+      } else {
+        contentEl.classList.remove('is-solution');
+        badgeEl.classList.remove('visible');
       }
-    });
+
+      buildChart(view);
+    }
+
+    function openPopup(type) {
+      const d = popupData[type];
+      if (!d) return;
+      document.getElementById('popupTitle').textContent = d.title;
+      document.getElementById('popupStat').textContent = d.stat;
+      document.getElementById('popupWhy').textContent = d.why;
+      document.getElementById('popupSource').textContent = d.source;
+      document.getElementById('popupHow').textContent = d.how;
+      document.getElementById('metricPopup').classList.add('open');
+    }
+
+    function closePopup() {
+      document.getElementById('metricPopup').classList.remove('open');
+    }
+
+    const filterMap = {
+      all:       ['caregiver','work','falls','system','solution'],
+      caregiver: ['caregiver'],
+      falls:     ['falls','system'],
+      work:      ['work'],
+      system:    ['system'],
+      solution:  ['solution']
+    };
+
+    function applyFilter(key) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('f-' + key).classList.add('active');
+      const allowed = filterMap[key];
+      const allKeys = ['caregiver','work','falls','system','solution'];
+      allKeys.forEach(k => {
+        const mEl = document.getElementById('m-' + k);
+        const nEl = document.getElementById('nav-' + k);
+        const show = allowed.includes(k);
+        if (mEl) mEl.style.opacity = show ? '1' : '0.25';
+        if (mEl) mEl.style.pointerEvents = show ? 'auto' : 'none';
+        if (nEl) {
+          nEl.style.opacity = show ? '1' : '0.35';
+          nEl.style.pointerEvents = show ? 'auto' : 'none';
+        }
+      });
+      changeView(allowed[0]);
+    }
+
+    function animateCount(el, target, suffix, duration = 1200) {
+      let start = null;
+      const step = (ts) => {
+        if (!start) start = ts;
+        const progress = Math.min((ts - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(target * ease) + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    buildChart(views.caregiver);
+    animateCount(document.getElementById('cnt-53'), 53, 'M');
+    animateCount(document.getElementById('cnt-61'), 61, '%');
   </script>
 </body>
 </html>
